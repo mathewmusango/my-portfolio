@@ -167,18 +167,21 @@ jobs:
             -var "tags=$TF_TAGS"
           terraform show -json tf.plan > tf.plan.json
 
+      - name: Filter the plan for the IAM validator (${{ matrix.environment }})
+        run: jq 'del(.. | .identity_schema_version?)' tf.plan.json > tf.plan.validator.json
+
       - name: Validate IAM policies (${{ matrix.environment }})
         uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
         with:
           policy-check-type: VALIDATE_POLICY
-          template-path: terraform/infra/site/tf.plan.json
+          template-path: terraform/infra/site/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
 
       - name: Check IAM policies for public access (${{ matrix.environment }})
         uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
         with:
           policy-check-type: CHECK_NO_PUBLIC_ACCESS
-          template-path: terraform/infra/site/tf.plan.json
+          template-path: terraform/infra/site/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
 
       - name: Apply
@@ -256,18 +259,21 @@ jobs:
             -var "tags=$TF_TAGS"
           terraform show -json tf.plan > tf.plan.json
 
+      - name: Filter the plan for the IAM validator (${{ matrix.environment }})
+        run: jq 'del(.. | .identity_schema_version?)' tf.plan.json > tf.plan.validator.json
+
       - name: Validate IAM policies (${{ matrix.environment }})
         uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
         with:
           policy-check-type: VALIDATE_POLICY
-          template-path: terraform/infra/metrics/tf.plan.json
+          template-path: terraform/infra/metrics/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
 
       - name: Check IAM policies for public access (${{ matrix.environment }})
         uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
         with:
           policy-check-type: CHECK_NO_PUBLIC_ACCESS
-          template-path: terraform/infra/metrics/tf.plan.json
+          template-path: terraform/infra/metrics/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
 
       - name: Apply
