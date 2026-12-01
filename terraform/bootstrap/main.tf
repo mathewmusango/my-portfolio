@@ -472,3 +472,33 @@ resource "aws_dynamodb_table" "tfstate_lock" {
 
   tags = var.tags
 }
+
+resource "aws_iam_policy" "policy_validation" {
+  name        = "${var.name_prefix}-${var.environment}-policy-validation"
+  description = "Allow GitHub Actions to validate IAM policies with Access Analyzer."
+  # checkov:skip=CKV_AWS_355:access-analyzer policy-validation actions take no resource ARN
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "AccessAnalyzer"
+        Effect = "Allow"
+        Action = [
+          "access-analyzer:ValidatePolicy",
+          "access-analyzer:CheckNoPublicAccess",
+          "access-analyzer:CheckNoNewAccess",
+          "access-analyzer:CheckAccessNotGranted"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
+
+  tags = var.tags
+}
+
+resource "aws_iam_role_policy_attachment" "policy_validation" {
+  role       = aws_iam_role.terraform.name
+  policy_arn = aws_iam_policy.policy_validation.arn
+}
