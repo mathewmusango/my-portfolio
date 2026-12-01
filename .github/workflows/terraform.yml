@@ -165,15 +165,21 @@ jobs:
             -var "project=$TF_PROJECT" \
             -var "aws_region=$TF_REGION" \
             -var "tags=$TF_TAGS"
+          terraform show -json tf.plan > tf.plan.json
 
-      - name: The plan as JSON, for the IAM policy check
-        run: terraform show -json tf.plan > tf.plan.json
-
-      - name: Upload the plan
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
+      - name: Validate IAM policies (${{ matrix.environment }})
+        uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
         with:
-          name: iam-plan-${{ matrix.environment }}-site
-          path: terraform/infra/site/tf.plan.json
+          policy-check-type: VALIDATE_POLICY
+          template-path: terraform/infra/site/tf.plan.json
+          region: ${{ vars.AWS_REGION }}
+
+      - name: Check IAM policies for public access (${{ matrix.environment }})
+        uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
+        with:
+          policy-check-type: CHECK_NO_PUBLIC_ACCESS
+          template-path: terraform/infra/site/tf.plan.json
+          region: ${{ vars.AWS_REGION }}
 
       - name: Apply
         if: ${{ needs.detect.outputs.apply == 'true' }}
@@ -248,48 +254,22 @@ jobs:
             -var "aws_region=$TF_REGION" \
             -var "allowed_origin=$TF_ALLOWED_ORIGIN" \
             -var "tags=$TF_TAGS"
+          terraform show -json tf.plan > tf.plan.json
 
-      - name: The plan as JSON, for the IAM policy check
-        run: terraform show -json tf.plan > tf.plan.json
-
-      - name: Upload the plan
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
+      - name: Validate IAM policies (${{ matrix.environment }})
+        uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
         with:
-          name: iam-plan-${{ matrix.environment }}-metrics
-          path: terraform/infra/metrics/tf.plan.json
+          policy-check-type: VALIDATE_POLICY
+          template-path: terraform/infra/metrics/tf.plan.json
+          region: ${{ vars.AWS_REGION }}
+
+      - name: Check IAM policies for public access (${{ matrix.environment }})
+        uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
+        with:
+          policy-check-type: CHECK_NO_PUBLIC_ACCESS
+          template-path: terraform/infra/metrics/tf.plan.json
+          region: ${{ vars.AWS_REGION }}
 
       - name: Apply
         if: ${{ needs.detect.outputs.apply == 'true' }}
         run: terraform apply -input=false -no-color tf.plan
-
-  policy-site:
-    needs: [detect, site]
-    strategy:
-      fail-fast: false
-      matrix:
-        environment: ${{ fromJSON(needs.detect.outputs.environments) }}
-    permissions:
-      id-token: write
-      contents: read
-    uses: mathewmusango/my-workflows/.github/workflows/security-iam-policy.yml@f9d9855986cfcd4d3ebbf6f894eb1e0bb5a2ccf4
-    with:
-      role-arn: ${{ vars.TERRAFORM_ROLE_ARN }}
-      region: ${{ vars.AWS_REGION }}
-      artifact-name: iam-plan-${{ matrix.environment }}-site
-      artifact-file: tf.plan.json
-
-  policy-metrics:
-    needs: [detect, metrics]
-    strategy:
-      fail-fast: false
-      matrix:
-        environment: ${{ fromJSON(needs.detect.outputs.environments) }}
-    permissions:
-      id-token: write
-      contents: read
-    uses: mathewmusango/my-workflows/.github/workflows/security-iam-policy.yml@f9d9855986cfcd4d3ebbf6f894eb1e0bb5a2ccf4
-    with:
-      role-arn: ${{ vars.TERRAFORM_ROLE_ARN }}
-      region: ${{ vars.AWS_REGION }}
-      artifact-name: iam-plan-${{ matrix.environment }}-metrics
-      artifact-file: tf.plan.json

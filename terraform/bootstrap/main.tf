@@ -473,8 +473,6 @@ resource "aws_dynamodb_table" "tfstate_lock" {
   tags = var.tags
 }
 
-# Policy validation: let the OIDC CI role run the IAM Access Analyzer checks the
-# security-iam-policy workflow calls. Read-only; the validation APIs take no resource ARN.
 resource "aws_iam_policy" "policy_validation" {
   name        = "${var.name_prefix}-${var.environment}-policy-validation"
   description = "Allow GitHub Actions to validate IAM policies with Access Analyzer."
