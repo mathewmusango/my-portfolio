@@ -136,7 +136,7 @@ jobs:
         run: echo "TF_PLUGIN_CACHE_DIR=${HOME}/.terraform.d/plugin-cache" >> "$GITHUB_ENV"
 
       - name: Assume the terraform role for the target environment (OIDC)
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
         with:
           role-to-assume: ${{ secrets.TERRAFORM_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
@@ -171,14 +171,14 @@ jobs:
         run: jq 'del(.. | .identity_schema_version?)' tf.plan.json > tf.plan.validator.json
 
       - name: Validate IAM policies (${{ matrix.environment }})
-        uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
+        uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
         with:
           policy-check-type: VALIDATE_POLICY
           template-path: terraform/infra/site/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
 
       - name: Check IAM policies for public access (${{ matrix.environment }})
-        uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
+        uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
         with:
           policy-check-type: CHECK_NO_PUBLIC_ACCESS
           template-path: terraform/infra/site/tf.plan.validator.json
@@ -226,7 +226,7 @@ jobs:
         run: echo "TF_PLUGIN_CACHE_DIR=${HOME}/.terraform.d/plugin-cache" >> "$GITHUB_ENV"
 
       - name: Assume the terraform role for the target environment (OIDC)
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
         with:
           role-to-assume: ${{ secrets.TERRAFORM_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
@@ -263,14 +263,14 @@ jobs:
         run: jq 'del(.. | .identity_schema_version?)' tf.plan.json > tf.plan.validator.json
 
       - name: Validate IAM policies (${{ matrix.environment }})
-        uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
+        uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
         with:
           policy-check-type: VALIDATE_POLICY
           template-path: terraform/infra/metrics/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
 
       - name: Check IAM policies for public access (${{ matrix.environment }})
-        uses: aws-actions/terraform-aws-iam-policy-validator@26797c40250bf1ee50af8996a2475b9b5a8b8927 # v1.0.2
+        uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
         with:
           policy-check-type: CHECK_NO_PUBLIC_ACCESS
           template-path: terraform/infra/metrics/tf.plan.validator.json
