@@ -61,6 +61,12 @@ variable "iam_policies" {
   default = {}
 }
 
+variable "tracing_mode" {
+  description = "X-Ray tracing mode: Active or PassThrough."
+  type        = string
+  default     = "Active"
+}
+
 variable "enable_vpc" {
   description = "Run the function inside a VPC."
   type        = bool

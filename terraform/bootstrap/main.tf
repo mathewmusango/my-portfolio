@@ -195,12 +195,7 @@ resource "aws_iam_policy" "metrics_terraform" {
           "dynamodb:UpdateTable", "dynamodb:ListTables", "dynamodb:TagResource",
           "dynamodb:UntagResource", "dynamodb:ListTagsOfResource",
           "dynamodb:DescribeContinuousBackups", "dynamodb:DescribeTimeToLive",
-          "lambda:CreateFunction", "lambda:UpdateFunctionCode", "lambda:UpdateFunctionConfiguration",
-          "lambda:DeleteFunction", "lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:ListFunctions",
-          "lambda:ListVersionsByFunction", "lambda:GetPolicy", "lambda:GetFunctionCodeSigningConfig",
-          "lambda:GetRuntimeManagementConfig",
-          "lambda:AddPermission", "lambda:RemovePermission", "lambda:TagResource", "lambda:UntagResource", "lambda:ListTags",
-          "lambda:PutFunctionConcurrency", "lambda:DeleteFunctionConcurrency", "lambda:GetFunctionConcurrency",
+          "lambda:CreateFunction", "lambda:ListFunctions",
           "apigateway:POST", "apigateway:GET", "apigateway:PATCH", "apigateway:DELETE",
           "apigateway:PUT", "apigateway:CreateApiKey", "apigateway:TagResource", "apigateway:UntagResource",
           "apigateway:GetTags",
@@ -233,6 +228,23 @@ resource "aws_iam_policy" "metrics_terraform" {
           "sts:GetCallerIdentity"
         ]
         Resource = "*"
+      },
+      {
+        Sid    = "MetricsLambda"
+        Effect = "Allow"
+        Action = [
+          "lambda:UpdateFunctionCode", "lambda:UpdateFunctionConfiguration",
+          "lambda:DeleteFunction", "lambda:GetFunction", "lambda:GetFunctionConfiguration",
+          "lambda:ListVersionsByFunction", "lambda:GetPolicy", "lambda:GetFunctionCodeSigningConfig",
+          "lambda:GetRuntimeManagementConfig",
+          "lambda:AddPermission", "lambda:RemovePermission",
+          "lambda:TagResource", "lambda:UntagResource", "lambda:ListTags",
+          "lambda:PutFunctionConcurrency", "lambda:DeleteFunctionConcurrency", "lambda:GetFunctionConcurrency",
+        ]
+        Resource = [
+          "arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.current.account_id}:function:${var.name_prefix}-*",
+          "arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.current.account_id}:function:${var.name_prefix}-*:*",
+        ]
       },
       {
         Sid    = "ProjectS3"
