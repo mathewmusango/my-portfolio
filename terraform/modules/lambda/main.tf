@@ -2,6 +2,7 @@ locals {
   managed_policies = concat(
     ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"],
     var.enable_vpc ? ["arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"] : [],
+    var.tracing_mode == "Active" ? ["arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"] : [],
   )
 }
 
@@ -33,7 +34,6 @@ resource "aws_lambda_function" "this" {
   # checkov:skip=CKV_AWS_272:No code-signing pipeline — code ships from this repo (CI-built zip)
   # checkov:skip=CKV_AWS_116:DLQ applies to async invocations; API Gateway invokes synchronously
   # checkov:skip=CKV_AWS_173:Env vars encrypted at rest by Lambda's default AWS-managed key (free tier)
-  # checkov:skip=CKV_AWS_50:Observability via CloudWatch logs + the site's own metrics; X-Ray out (marginal value)
   # checkov:skip=CKV_AWS_115:Account Lambda concurrency limit is 10 — the unreserved minimum is 10, so reserved concurrency is impossible without a quota increase; the endpoint is origin-gated (403 non-site origins)
 
   dynamic "environment" {
@@ -49,6 +49,10 @@ resource "aws_lambda_function" "this" {
       subnet_ids         = var.subnet_ids
       security_group_ids = [var.security_group_id]
     }
+  }
+
+  tracing_config {
+    mode = var.tracing_mode
   }
 
   tags = var.tags

@@ -50,8 +50,8 @@ resource "aws_cloudfront_distribution" "this" {
   # checkov:skip=CKV_AWS_374:Geo restriction deliberately none — the site is a public portfolio
   # checkov:skip=CKV_AWS_310:Single S3 origin — no secondary for failover (personal site)
   # checkov:skip=CKV_AWS_68:WAF excluded — outside the Free Tier (user constraint)
-  # checkov:skip=CKV_AWS_174:Default cert is TLS 1.2+ by AWS guarantee; no custom domain for ACM (checkov wants ACM)
-  # checkov:skip=CKV2_AWS_42:No custom domain — default CloudFront cert is TLS 1.2+ by AWS guarantee
+  # checkov:skip=CKV_AWS_174:Default-cert distributions are fixed at the TLSv1 security policy; TLSv1.2_2021 needs an ACM certificate, which needs a domain
+  # checkov:skip=CKV2_AWS_42:No custom domain — the CloudFront default certificate is forced on default-domain distributions
   # checkov:skip=CKV2_AWS_47:WAF excluded — outside the Free Tier (user constraint)
 
   origin {
