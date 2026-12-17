@@ -1,8 +1,10 @@
 locals {
   managed_policies = concat(
-    ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"],
+    [
+      "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+      "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess",
+    ],
     var.enable_vpc ? ["arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"] : [],
-    var.tracing_mode == "Active" ? ["arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"] : [],
   )
 }
 
@@ -52,7 +54,7 @@ resource "aws_lambda_function" "this" {
   }
 
   tracing_config {
-    mode = var.tracing_mode
+    mode = "Active"
   }
 
   tags = var.tags
