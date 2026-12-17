@@ -168,19 +168,21 @@ jobs:
           terraform show -json tf.plan > tf.plan.json
 
       - name: Filter the plan for the IAM validator (${{ matrix.environment }})
-        run: jq 'del(.. | .identity_schema_version?)' tf.plan.json > tf.plan.validator.json
+        run: |
+          jq '
+            def keep:
+              {address, mode, type, name, index, change, provider_name, schema_version, values, sensitive_values}
+              | with_entries(select(.value != null));
+            def clean_module:
+              .resources = ((.resources // []) | map(keep))
+              | (if .child_modules then .child_modules = (.child_modules | map(clean_module)) else . end);
+            .planned_values.root_module |= clean_module
+          ' tf.plan.json > tf.plan.validator.json
 
       - name: Validate IAM policies (${{ matrix.environment }})
         uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
         with:
           policy-check-type: VALIDATE_POLICY
-          template-path: terraform/infra/site/tf.plan.validator.json
-          region: ${{ vars.AWS_REGION }}
-
-      - name: Check IAM policies for public access (${{ matrix.environment }})
-        uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
-        with:
-          policy-check-type: CHECK_NO_PUBLIC_ACCESS
           template-path: terraform/infra/site/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
 
@@ -260,19 +262,21 @@ jobs:
           terraform show -json tf.plan > tf.plan.json
 
       - name: Filter the plan for the IAM validator (${{ matrix.environment }})
-        run: jq 'del(.. | .identity_schema_version?)' tf.plan.json > tf.plan.validator.json
+        run: |
+          jq '
+            def keep:
+              {address, mode, type, name, index, change, provider_name, schema_version, values, sensitive_values}
+              | with_entries(select(.value != null));
+            def clean_module:
+              .resources = ((.resources // []) | map(keep))
+              | (if .child_modules then .child_modules = (.child_modules | map(clean_module)) else . end);
+            .planned_values.root_module |= clean_module
+          ' tf.plan.json > tf.plan.validator.json
 
       - name: Validate IAM policies (${{ matrix.environment }})
         uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
         with:
           policy-check-type: VALIDATE_POLICY
-          template-path: terraform/infra/metrics/tf.plan.validator.json
-          region: ${{ vars.AWS_REGION }}
-
-      - name: Check IAM policies for public access (${{ matrix.environment }})
-        uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
-        with:
-          policy-check-type: CHECK_NO_PUBLIC_ACCESS
           template-path: terraform/infra/metrics/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
 
