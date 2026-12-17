@@ -31,11 +31,11 @@ tags:
 作品集站点很小；但围绕它的流程不必小。这个项目刻意把生产软件应有的实践用在一个
 公开仓库、作品集规模之上 — 在这里每一项权衡都清晰可见：
 
-- **一切按真实软件发布** — PR、必需检查、签名提交、发布。
+- **一切按真实软件发布** — PR、必需检查、签名提交、标签。
 - **每个环境都是真实环境** — dev、staging、prod。
 - **安全是设计出来的** — 没有长期凭证、私有存储、最小权限。
 - **隐私是架构属性** — 访客分析只采集地理信息，绝不采集 IP。
-- **历史是诚实的** — [CHANGELOG](https://github.com/mathewmusango/my-portfolio/blob/main/CHANGELOG.md){ target="_blank" rel="noopener" }、以及标记每次发布的标签。
+- **历史是诚实的** — [CHANGELOG](https://github.com/mathewmusango/my-portfolio/blob/main/CHANGELOG.md){ target="_blank" rel="noopener" }、以及标记每次快照的标签。
 
 价值不在于规模 — 而在于纪律。本页记录平台本身：它的架构、交付模型、治理、
 安全态势，以及塑造它的真实事故。
@@ -95,7 +95,7 @@ bucket（[#29](https://github.com/mathewmusango/my-portfolio/pull/29){ target="_
 
 ## CI / CD
 
-一个变更分四个阶段发布：
+一个变更分四个阶段交付：
 
 1. **ci** — 严格的 `mkdocs build`（坏链接、过期翻译和 CSS 不平衡都会使构建失败）、
    并在每次 push/PR 到 `main` 及每个 `v*` 标签时产出站点构建产物。依赖审计不在此处：
@@ -106,7 +106,7 @@ bucket（[#29](https://github.com/mathewmusango/my-portfolio/pull/29){ target="_
    未触及的表面**跳过并报告成功**，因此必需检查永远不会阻塞无关 PR。
 3. **部署** — `build` 成功后 `workflow_run`：`main` → staging，`v*` → prod 两条平面
    均经审阅（见[交付模型](#delivery-model)）。
-4. **标签与基础设施** — `v*` 标签标记发布；每次
+4. **标签与基础设施** — `v*` 标签标记已部署的快照；每次
    基础设施变更 Terraform 都会运行 — `main` 应用到 staging，`v*` 标签经 `prod` 审阅者应用到 prod；`cloudfront.yml` —
    invalidate / switch，两个 job 都声明 `environment:` 并从其中读取各自的角色 ARN —
    是手动运维附加项。
@@ -160,11 +160,11 @@ Ruleset 即代码，保护两个关键的 ref
 | **"Expected — waiting" 检查** | 必需检查名还没有任何运行报告过 | 先注册名称；再用 skip-model 按路径门控（[#12](https://github.com/mathewmusango/my-portfolio/pull/12){ target="_blank" rel="noopener" }、[#17](https://github.com/mathewmusango/my-portfolio/pull/17){ target="_blank" rel="noopener" }） |
 
 每个事故的模式：一次真实故障、一次根治修复、以及防止复发的手册更新 — 正是本站
-以[版本时间线](../../atlas/releases/)记录的同一个循环。
+[站点图谱](../../atlas/)所描绘的同一个循环。
 
 ## 如何探索
 
 - **[仓库 README](https://github.com/mathewmusango/my-portfolio/blob/main/README.md){ target="_blank" rel="noopener" }** — 系统视图：架构、本地运行。
 - **[`terraform/README.md`](https://github.com/mathewmusango/my-portfolio/blob/main/terraform/README.md){ target="_blank" rel="noopener" }** — 基础设施实现与依据。
-- **[站点图谱](../../atlas/)** — 版本时间线、标签和站点结构图。
+- **[站点图谱](../../atlas/)** — 平台架构、标签和站点结构图。
 - **[GitHub Actions](https://github.com/mathewmusango/my-portfolio/actions){ target="_blank" rel="noopener" }** — 实时流水线。

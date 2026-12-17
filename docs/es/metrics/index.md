@@ -36,7 +36,7 @@ Inglés · Español · 中文
 
 **{{last_updated}}**
 
-el contenido se publica con cada release
+el contenido se publica con cada cambio
 
 </div>
 

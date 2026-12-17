@@ -8,15 +8,6 @@ hide:
 
 本站的操作手册 — 背后的仓库、平台如何运作，以及站点的结构与发布方式。
 
-## 最新发布
-
-最近发布的版本，在构建时根据[更新日志](https://github.com/mathewmusango/my-portfolio/blob/main/CHANGELOG.md)
-自动生成 — 最新发布始终是当前站点。查看[完整时间线](releases.md)了解全部历史。
-
-| 版本 | 日期 | 链接 |
-|---|---|---|
-{{recent_releases}}
-
 ## 内容导航
 
 - [**平台架构**](platform-architecture.md) — 交付、指标与 Terraform 控制平面图表。
