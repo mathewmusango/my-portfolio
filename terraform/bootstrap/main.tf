@@ -83,8 +83,8 @@ locals {
         }
         StringLike = {
           "token.actions.githubusercontent.com:sub" : [
-            for repo in var.repos :
-            "repo:${replace(repo, "/", "@*/")}@*:pull_request"
+            for pair in setproduct(var.repos, ["pull_request", "environment:${var.environment}"]) :
+            "repo:${replace(pair[0], "/", "@*/")}@*:${pair[1]}"
           ]
         }
       }
