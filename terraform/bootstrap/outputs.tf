@@ -3,6 +3,11 @@ output "role_arn" {
   value       = aws_iam_role.terraform.arn
 }
 
+output "plan_role_arn" {
+  description = "The GitHub Actions read-only PLAN role — put this in the environment's PLAN_ROLE_ARN secret."
+  value       = aws_iam_role.plan.arn
+}
+
 output "deploy_role_arn" {
   description = "The GitHub Actions DEPLOY role — put this in the repo's <ENV>_DEPLOY_ROLE_ARN secret."
   value       = aws_iam_role.deploy.arn

@@ -8,8 +8,10 @@
 
 `modules/` holds the generic per-service leaves the roots compose.
 
-A push to `main` applies staging; a `v*` tag applies prod behind the `prod` reviewer, and only if
-the tag points at a commit on `main`. No workflow holds a key — each job assumes its own OIDC role.
+A pull request plans both environments read-only through `Terraform: Plan`, whose jobs assume the
+`-plan` roles. A push to `main` applies staging; a `v*` tag applies prod behind the `prod`
+reviewer, and only if the tag points at a commit on `main`. No workflow holds a key — each job
+assumes its own OIDC role.
 
 Every plan is validated before it applies: both plan jobs run the IAM Access Analyzer
 `ValidatePolicy` check against the plan JSON, with the `policy-validation` policy the

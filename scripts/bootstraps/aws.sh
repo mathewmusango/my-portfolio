@@ -135,6 +135,7 @@ terraform apply -auto-approve -no-color -input=false \
   -var "aws_region=$AWS_REGION" \
   -var "name_prefix=$PROJECT" \
   -var "role_name=github-actions-$PROJECT-$ENV-terraform" \
+  -var "plan_role_name=github-actions-$PROJECT-$ENV-plan" \
   -var "deploy_role_name=github-actions-$PROJECT-$ENV-deploy" \
   -var "invalidate_role_name=github-actions-$PROJECT-$ENV-invalidate" \
   -var "toggle_role_name=github-actions-$PROJECT-$ENV-toggle" \
@@ -161,6 +162,7 @@ fi
 
 echo "Bootstrap complete for $PROJECT/$ENV ($AWS_REGION):"
 echo "  terraform role: github-actions-$PROJECT-$ENV-terraform"
+echo "  plan role:      github-actions-$PROJECT-$ENV-plan (pull_request, read-only)"
 echo "  deploy role:    github-actions-$PROJECT-$ENV-deploy (S3 sync)"
 echo "  invalidate role: github-actions-$PROJECT-$ENV-invalidate (edge purge)"
 echo "  toggle role:    github-actions-$PROJECT-$ENV-toggle (edge Enabled flip)"

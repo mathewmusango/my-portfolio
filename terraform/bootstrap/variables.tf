@@ -18,6 +18,11 @@ variable "role_name" {
   type        = string
 }
 
+variable "plan_role_name" {
+  description = "Name of the GitHub Actions read-only PLAN assume-role (pull_request plans)."
+  type        = string
+}
+
 variable "deploy_role_name" {
   description = "Name of the GitHub Actions DEPLOY assume-role (S3 content sync only)."
   type        = string
