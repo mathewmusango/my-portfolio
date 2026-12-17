@@ -9,17 +9,6 @@ hide:
 The operating manual for this site — the repository behind it, how the platform
 works, and how the site is structured and shipped.
 
-## Latest releases
-
-The most recent releases, generated from the
-[CHANGELOG](https://github.com/mathewmusango/my-portfolio/blob/main/CHANGELOG.md)
-at build time — the latest is always the current site. See the
-[full timeline](releases.md) for the complete history.
-
-| Version | Date | Links |
-|---|---|---|
-{{recent_releases}}
-
 ## What's here
 
 - [**Platform Architecture**](platform-architecture.md) — the delivery, metrics, and Terraform control-plane diagrams.

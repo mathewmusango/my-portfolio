@@ -36,11 +36,11 @@ serlo. Este proyecto aplica deliberadamente las prácticas que se esperan del
 software de producción — en un repositorio público, a escala de portafolio,
 donde cada decisión es visible:
 
-- **Todo se publica como software real** — PRs, verificaciones obligatorias, commits firmados, releases.
+- **Todo se publica como software real** — PRs, verificaciones obligatorias, commits firmados, etiquetas.
 - **Cada entorno es un entorno real** — dev, staging, prod.
 - **La seguridad está diseñada desde el inicio** — sin credenciales de larga duración, almacenamiento privado, mínimo privilegio.
 - **La privacidad es una propiedad arquitectónica** — la analítica de visitas recoge solo geo, nunca IPs.
-- **La historia es honesta** — un [CHANGELOG](https://github.com/mathewmusango/my-portfolio/blob/main/CHANGELOG.md){ target="_blank" rel="noopener" }, y etiquetas que marcan cada release.
+- **La historia es honesta** — un [CHANGELOG](https://github.com/mathewmusango/my-portfolio/blob/main/CHANGELOG.md){ target="_blank" rel="noopener" }, y etiquetas que marcan cada instantánea.
 
 El valor no está en la escala — está en la disciplina. Esta página documenta la
 plataforma: su arquitectura, su modelo de entrega, su gobernanza, su postura de
@@ -123,7 +123,7 @@ Un cambio se publica en cuatro fases:
    verificaciones obligatorias nunca bloquean un PR no relacionado.
 3. **Deploy** — `workflow_run` al éxito de `build`: `main` → staging, `v*` → prod en
    ambos planos, revisados (ver [Modelo de entrega](#delivery-model)).
-4. **Etiqueta e infra** — una etiqueta `v*` marca la release; Terraform corre en cada cambio de infra — `main` aplica staging y una etiqueta
+4. **Etiqueta e infra** — una etiqueta `v*` marca la instantánea desplegada; Terraform corre en cada cambio de infra — `main` aplica staging y una etiqueta
    `v*` aplica prod tras el revisor de `prod`; `cloudfront.yml` — invalidate / switch, ambos jobs declaran `environment:` y leen de
    ahí el ARN de su rol — es el extra operativo manual.
 
@@ -184,12 +184,12 @@ está documentado en el
 | **Verificaciones "Expected — waiting"** | Nombres obligatorios que ningún run había reportado aún | Registrar nombres primero; skip-model para activar por rutas ([#12](https://github.com/mathewmusango/my-portfolio/pull/12){ target="_blank" rel="noopener" }, [#17](https://github.com/mathewmusango/my-portfolio/pull/17){ target="_blank" rel="noopener" }) |
 
 El patrón en cada uno: una falla real, una corrección de raíz y la actualización
-del runbook que evita que se repita — el mismo ciclo que este sitio documenta
-como [cronología de versiones](../../atlas/releases/).
+del runbook que evita que se repita — el mismo ciclo que este sitio mapea
+en el [Atlas del sitio](../../atlas/).
 
 ## Cómo explorar
 
 - **[README del repositorio](https://github.com/mathewmusango/my-portfolio/blob/main/README.md){ target="_blank" rel="noopener" }** — la vista del sistema: arquitectura, ejecución local.
 - **[`terraform/README.md`](https://github.com/mathewmusango/my-portfolio/blob/main/terraform/README.md){ target="_blank" rel="noopener" }** — implementación y justificación de la infraestructura.
-- **[Atlas del sitio](../../atlas/)** — cronología de versiones, etiquetas y el mapa de estructura del sitio.
+- **[Atlas del sitio](../../atlas/)** — arquitectura de la plataforma, etiquetas y el mapa de estructura del sitio.
 - **[GitHub Actions](https://github.com/mathewmusango/my-portfolio/actions){ target="_blank" rel="noopener" }** — el pipeline en vivo.

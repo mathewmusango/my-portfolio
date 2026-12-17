@@ -34,11 +34,11 @@ A portfolio site is small; the process around it does not have to be. This
 project deliberately applies the practices expected of production software — on
 a public repository, at portfolio scale, where every trade-off is visible:
 
-- **Everything ships like real software** — PRs, required checks, signed commits, releases.
+- **Everything ships like real software** — PRs, required checks, signed commits, tags.
 - **Every environment is a real environment** — dev, staging, prod.
 - **Security is designed in** — no long-lived credentials, private storage, least privilege.
 - **Privacy is an architectural property** — visitor analytics collect geo only, never IPs.
-- **History is honest** — a [CHANGELOG](https://github.com/mathewmusango/my-portfolio/blob/main/CHANGELOG.md){ target="_blank" rel="noopener" }, and tags that mark each release.
+- **History is honest** — a [CHANGELOG](https://github.com/mathewmusango/my-portfolio/blob/main/CHANGELOG.md){ target="_blank" rel="noopener" }, and tags that mark each snapshot.
 
 The value is not the scale — it is the discipline. This page documents the
 platform: its architecture, its delivery model, its governance, its security
@@ -118,7 +118,7 @@ A change ships through four phases:
    never block an unrelated PR.
 3. **Deploy** — `workflow_run` on `build` success (`deploy.yml`): `main` → staging, `v*` →
    prod on both planes (reviewed) (see [Delivery model](#delivery-model)).
-4. **Tag & infra** — a `v*` tag marks the release; Terraform runs on every infra change — `main` applies staging, a `v*` tag applies
+4. **Tag & infra** — a `v*` tag marks the deployed snapshot; Terraform runs on every infra change — `main` applies staging, a `v*` tag applies
    prod behind the `prod` reviewer; `cloudfront.yml` —
    invalidate / switch, both jobs declaring `environment:` and reading their role ARN from it —
    is the manual operational extra.
@@ -176,12 +176,12 @@ documented in the
 | **"Expected — waiting" checks** | Required check names that no run had reported yet | Registered names first; skip-model for path-relevant gating ([#12](https://github.com/mathewmusango/my-portfolio/pull/12){ target="_blank" rel="noopener" }, [#17](https://github.com/mathewmusango/my-portfolio/pull/17){ target="_blank" rel="noopener" }) |
 
 The pattern in each: a real failure, a fix at the root, and the runbook update
-that keeps it from recurring — the same loop this site documents as the
-[release timeline](../../atlas/releases/).
+that keeps it from recurring — the same loop this site maps in the
+[Site Atlas](../../atlas/).
 
 ## How to explore
 
 - **[Repo README](https://github.com/mathewmusango/my-portfolio/blob/main/README.md){ target="_blank" rel="noopener" }** — the system view: architecture, running it locally.
 - **[`terraform/README.md`](https://github.com/mathewmusango/my-portfolio/blob/main/terraform/README.md){ target="_blank" rel="noopener" }** — infrastructure implementation and rationale.
-- **[Site Atlas](../../atlas/)** — release timeline, tags, and the site structure map.
+- **[Site Atlas](../../atlas/)** — platform architecture, tags, and the site structure map.
 - **[GitHub Actions](https://github.com/mathewmusango/my-portfolio/actions){ target="_blank" rel="noopener" }** — the pipeline live.

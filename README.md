@@ -31,7 +31,7 @@
 This repository is the source of
 [mathewmusango.github.io/my-portfolio](https://mathewmusango.github.io/my-portfolio/):
 a platform engineer's portfolio built with MkDocs + Material and run like a production
-service — gated multi-environment releases, least-privilege OIDC roles, and visitor
+service — gated multi-environment deployments, least-privilege OIDC roles, and visitor
 analytics that never store an IP address.
 
 | What | Terms |
@@ -60,7 +60,7 @@ implementation is in [`terraform/README.md`](terraform/README.md).
 - [`scripts/README.md`](scripts/README.md) — the dev image, the tooling and the check
   scripts CI runs.
 - [`SECURITY.md`](SECURITY.md) — vulnerability reporting.
-- [`CHANGELOG.md`](CHANGELOG.md) — release history.
+- [`CHANGELOG.md`](CHANGELOG.md) — change history.
 
 ## License
 

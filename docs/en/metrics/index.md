@@ -36,7 +36,7 @@ English · Español · 中文
 
 **{{last_updated}}**
 
-content ships with every release
+content ships with every change
 
 </div>
 

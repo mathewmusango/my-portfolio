@@ -43,7 +43,6 @@
       zh: "AWS — 指标栈",
     },
     ATLAS: { en: "Site Atlas", es: "Atlas del sitio", zh: "站点图谱" },
-    A2: { en: "Release Timeline", es: "Cronología de Versiones", zh: "版本时间线" },
     A3: { en: "Tags", es: "Etiquetas", zh: "标签" },
     A4: { en: "Site Structure", es: "Estructura del Sitio", zh: "站点结构" },
   };
@@ -66,7 +65,6 @@
     ["HOME", "CONTACT"],
     ["ROOT", "METRICS"],
     ["ROOT", "ATLAS"],
-    ["ATLAS", "A2"],
     ["ATLAS", "A3"],
     ["ATLAS", "A4"],
     // Site Metrics submenu — default page + Visitor Analytics page — and the
@@ -105,7 +103,6 @@
     R: "/my-portfolio/metrics/",
     DDB: "/my-portfolio/metrics/",
     ATLAS: "/my-portfolio/atlas/",
-    A2: "/my-portfolio/atlas/releases/",
     A3: "/my-portfolio/atlas/tags/",
     A4: "/my-portfolio/atlas/structure/",
   };

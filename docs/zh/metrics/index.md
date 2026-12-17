@@ -36,7 +36,7 @@ English · Español · 中文
 
 **{{last_updated}}**
 
-内容随每次发布更新
+内容随每次变更更新
 
 </div>
 

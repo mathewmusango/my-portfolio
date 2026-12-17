@@ -4,7 +4,7 @@ site_url: https://mathewmusango.github.io/my-portfolio/
 copyright: Copyright &copy; 2026 Mathew Musango Peter
 
 # Git repository link (header GitHub button)
-repo_url: https://github.com/mathewmusango/my-portfolio
+repo_url: https://github.com/mathewmusango/my-portfolio/tags
 repo_name: mathewmusango/my-portfolio
 
 nav:
@@ -116,18 +116,15 @@ extra_css:
 exclude_docs: |
   includes/*
 
-# Build hooks — compute the Site Metrics counts and the release rows, and copy
-# the vendored JavaScript out of node_modules.
+# Build hooks — compute the Site Metrics counts and copy the vendored
+# JavaScript out of node_modules.
 hooks:
   - scripts/hooks/site_metrics.py
-  - scripts/hooks/releases.py
   - scripts/hooks/vendor.py
 
-# Custom error pages + the full release archive are built but intentionally
-# not in the nav (the archive is reached from the Site Atlas landing page).
+# Custom error pages are built but intentionally not in the nav.
 not_in_nav: |
   500.md
-  atlas/releases.md
 
 markdown_extensions:
   - abbr
@@ -180,7 +177,6 @@ plugins:
             Visitor Analytics: Análisis de visitas
             Site Atlas: Atlas del sitio
             Site Structure: Estructura del Sitio
-            Release Timeline: Cronología de Versiones
             Tags: Etiquetas
             Cloud & Migrations: Nube y Migraciones
             Observability & Monitoring: Observabilidad y Monitoreo
@@ -205,7 +201,6 @@ plugins:
             Visitor Analytics: 访客分析
             Site Atlas: 站点图谱
             Site Structure: 站点结构
-            Release Timeline: 版本时间线
             Tags: 标签
             Cloud & Migrations: 云与迁移
             Observability & Monitoring: 可观测性与监控
