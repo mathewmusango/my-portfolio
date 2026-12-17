@@ -185,6 +185,7 @@ jobs:
           policy-check-type: VALIDATE_POLICY
           template-path: terraform/infra/site/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
+          exclude-resource-types: aws_lambda_permission
 
       - name: Apply
         if: ${{ needs.detect.outputs.apply == 'true' }}
@@ -279,6 +280,7 @@ jobs:
           policy-check-type: VALIDATE_POLICY
           template-path: terraform/infra/metrics/tf.plan.validator.json
           region: ${{ vars.AWS_REGION }}
+          exclude-resource-types: aws_lambda_permission
 
       - name: Apply
         if: ${{ needs.detect.outputs.apply == 'true' }}

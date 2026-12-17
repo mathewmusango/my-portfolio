@@ -16,8 +16,9 @@ Every plan is validated before it applies: both plan jobs run the IAM Access Ana
 bootstrap root attaches to the terraform role. The validator reads `tf.plan.validator.json`,
 a copy of the plan whitelist-pruned to the resource keys the bundled `tf-policy-validator`
 (0.0.9) accepts — Terraform 1.12 and later write `identity_schema_version` and 1.15 writes
-`identity`, and the parser rejects unknown keys. The paid `CheckNoPublicAccess` check is not
-run. `terraform apply` uses the unfiltered `tf.plan`.
+`identity`, and the parser rejects unknown keys. `aws_lambda_permission` resources are excluded
+from validation because the parser synthesises an invalid `arn::lambda:::function:` ARN for them.
+The paid `CheckNoPublicAccess` check is not run. `terraform apply` uses the unfiltered `tf.plan`.
 
 Free Tier only: private buckets behind CloudFront with OAC, `prevent_destroy` on the stateful
 resources, no IP stored by the analytics (CloudFront supplies the geo headers, events expire after
