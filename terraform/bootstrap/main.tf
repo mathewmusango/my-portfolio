@@ -70,6 +70,26 @@ locals {
       }
     }]
   })
+
+  assume_role_policy_plan = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Federated = local.provider_arn }
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" : "sts.amazonaws.com"
+        }
+        StringLike = {
+          "token.actions.githubusercontent.com:sub" : [
+            for pair in setproduct(var.repos, ["pull_request", "environment:${var.environment}"]) :
+            "repo:${replace(pair[0], "/", "@*/")}@*:${pair[1]}"
+          ]
+        }
+      }
+    }]
+  })
 }
 
 # ---------------------------------------------------------------------------
@@ -117,6 +137,14 @@ resource "aws_iam_role" "terraform" {
   name = var.role_name
 
   assume_role_policy = local.assume_role_policy_terraform
+  tags               = var.tags
+}
+
+# Plan role — read-only for pull_request terraform plans.
+resource "aws_iam_role" "plan" {
+  name = var.plan_role_name
+
+  assume_role_policy = local.assume_role_policy_plan
   tags               = var.tags
 }
 
@@ -327,6 +355,89 @@ resource "aws_iam_policy" "metrics_terraform" {
   })
 }
 
+# --- Policy: read-only terraform plan (PR visibility) -----------------------
+resource "aws_iam_policy" "plan_read" {
+  name        = "${var.name_prefix}-${var.environment}-plan-read"
+  description = "Allow GitHub Actions to plan the ${var.name_prefix} ${var.environment} terraform stacks without writing."
+  # checkov:skip=CKV_AWS_355:Service read actions (ec2/cloudfront/apigateway/logs/wafv2/sts) do not support resource-level scoping
+  # checkov:skip=CKV_AWS_290:Resource '*' is required for read-only describe/list actions that are not resource-scopable (AWS limitation)
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "StateRead"
+        Effect = "Allow"
+        Action = ["s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation"]
+        Resource = [
+          "arn:aws:s3:::${var.state_bucket}",
+          "arn:aws:s3:::${var.state_bucket}/*",
+        ]
+      },
+      {
+        Sid    = "ProjectS3Read"
+        Effect = "Allow"
+        Action = ["s3:Get*", "s3:List*"]
+        Resource = [
+          "arn:aws:s3:::${var.state_bucket}",
+          "arn:aws:s3:::${var.state_bucket}/*",
+          "arn:aws:s3:::${var.site_bucket_prefix}*",
+          "arn:aws:s3:::${var.site_bucket_prefix}*/*",
+        ]
+      },
+      {
+        Sid    = "ProjectDynamoDBRead"
+        Effect = "Allow"
+        Action = ["dynamodb:Describe*", "dynamodb:Get*", "dynamodb:List*"]
+        Resource = [
+          "arn:aws:dynamodb:${var.aws_region}:${data.aws_caller_identity.current.account_id}:table/${var.name_prefix}-*",
+          "arn:aws:dynamodb:${var.aws_region}:${data.aws_caller_identity.current.account_id}:table/${var.name_prefix}-*/index/*",
+        ]
+      },
+      {
+        Sid    = "ProjectLambdaRead"
+        Effect = "Allow"
+        Action = ["lambda:Get*", "lambda:List*"]
+        Resource = [
+          "arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.current.account_id}:function:${var.name_prefix}-*",
+          "arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.current.account_id}:function:${var.name_prefix}-*:*",
+        ]
+      },
+      {
+        Sid    = "ProjectIAMRead"
+        Effect = "Allow"
+        Action = ["iam:Get*", "iam:List*"]
+        Resource = [
+          "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.name_prefix}-*",
+          "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/${var.name_prefix}-*",
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+          "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess",
+        ]
+      },
+      {
+        Sid      = "IAMList"
+        Effect   = "Allow"
+        Action   = ["iam:ListRoles", "iam:ListPolicies"]
+        Resource = "*"
+      },
+      {
+        Sid    = "ServiceReadOnly"
+        Effect = "Allow"
+        Action = [
+          "ec2:Describe*",
+          "apigateway:GET",
+          "cloudfront:Get*", "cloudfront:List*", "cloudfront:Describe*",
+          "wafv2:Get*", "wafv2:List*",
+          "logs:Describe*", "logs:List*",
+          "lambda:ListFunctions", "lambda:GetAccountSettings",
+          "sts:GetCallerIdentity",
+        ]
+        Resource = "*"
+      },
+    ]
+  })
+}
+
 # --- Policy: S3 site deploy (gh-pages → S3 sync) — content only ----------
 resource "aws_iam_policy" "site_sync" {
   name        = "${var.name_prefix}-${var.environment}-site-sync"
@@ -405,6 +516,16 @@ moved {
 resource "aws_iam_role_policy_attachment" "metrics_terraform" {
   role       = aws_iam_role.terraform.name
   policy_arn = aws_iam_policy.metrics_terraform.arn
+}
+
+resource "aws_iam_role_policy_attachment" "plan_read" {
+  role       = aws_iam_role.plan.name
+  policy_arn = aws_iam_policy.plan_read.arn
+}
+
+resource "aws_iam_role_policy_attachment" "plan_policy_validation" {
+  role       = aws_iam_role.plan.name
+  policy_arn = aws_iam_policy.policy_validation.arn
 }
 
 resource "aws_iam_role_policy_attachment" "site_sync" {

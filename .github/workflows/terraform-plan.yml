@@ -1,0 +1,214 @@
+name: "Terraform: Plan"
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform.yml"
+      - ".github/workflows/terraform-plan.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [staging, prod]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: ${{ matrix.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: terraform-plan-site-${{ matrix.environment }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: terraform/infra/site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
+        with:
+          terraform_version: "1.15.9"
+
+      - name: Cache Terraform providers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.terraform.d/plugin-cache
+          key: tfproviders-${{ runner.os }}-${{ hashFiles('terraform/**/.terraform.lock.hcl') }}
+          restore-keys: |
+            tfproviders-${{ runner.os }}-
+
+      - name: Enable the Terraform plugin cache
+        run: echo "TF_PLUGIN_CACHE_DIR=${HOME}/.terraform.d/plugin-cache" >> "$GITHUB_ENV"
+
+      - name: Assume the read-only plan role for the target environment (OIDC)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+        with:
+          role-to-assume: ${{ secrets.PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Init (S3 backend — bucket derived from the env; S3-native locking)
+        env:
+          TF_BUCKET: ${{ vars.PROJECT }}-${{ matrix.environment }}-tfstate
+          TF_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=$TF_BUCKET" \
+            -backend-config="key=site/terraform.tfstate" \
+            -backend-config="region=$TF_REGION" \
+            -backend-config="use_lockfile=true" \
+            -backend-config="encrypt=true"
+
+      - name: Plan (${{ matrix.environment }})
+        env:
+          TF_ENVIRONMENT: ${{ matrix.environment }}
+          TF_PROJECT: ${{ vars.PROJECT }}
+          TF_REGION: ${{ vars.AWS_REGION }}
+          TF_TAGS: '{"project":"${{ vars.PROJECT }}","managed_by":"terraform","repo":"${{ github.repository }}"}'
+        run: |
+          set +e
+          terraform plan -input=false -no-color -detailed-exitcode -lock=false -out=tf.plan \
+            -var "environment=$TF_ENVIRONMENT" \
+            -var "project=$TF_PROJECT" \
+            -var "aws_region=$TF_REGION" \
+            -var "tags=$TF_TAGS" | tee tf.plan.txt
+          RC=${PIPESTATUS[0]}
+          set -e
+          {
+            echo "### site ($TF_ENVIRONMENT)"
+            echo '```'
+            cat tf.plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$RC" -eq 2 ]; then RC=0; fi
+          if [ "$RC" -ne 0 ]; then exit "$RC"; fi
+          terraform show -json tf.plan > tf.plan.json
+
+      - name: Filter the plan for the IAM validator (${{ matrix.environment }})
+        run: |
+          jq '
+            def keep:
+              {address, mode, type, name, index, change, provider_name, schema_version, values, sensitive_values}
+              | with_entries(select(.value != null));
+            def clean_module:
+              .resources = ((.resources // []) | map(keep))
+              | (if .child_modules then .child_modules = (.child_modules | map(clean_module)) else . end);
+            .planned_values.root_module |= clean_module
+          ' tf.plan.json > tf.plan.validator.json
+
+      - name: Validate IAM policies (${{ matrix.environment }})
+        uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
+        with:
+          policy-check-type: VALIDATE_POLICY
+          template-path: terraform/infra/site/tf.plan.validator.json
+          region: ${{ vars.AWS_REGION }}
+          exclude-resource-types: aws_lambda_permission
+
+  metrics:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [staging, prod]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: ${{ matrix.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: terraform-plan-metrics-${{ matrix.environment }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: terraform/infra/metrics
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
+        with:
+          terraform_version: "1.15.9"
+
+      - name: Cache Terraform providers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.terraform.d/plugin-cache
+          key: tfproviders-${{ runner.os }}-${{ hashFiles('terraform/**/.terraform.lock.hcl') }}
+          restore-keys: |
+            tfproviders-${{ runner.os }}-
+
+      - name: Enable the Terraform plugin cache
+        run: echo "TF_PLUGIN_CACHE_DIR=${HOME}/.terraform.d/plugin-cache" >> "$GITHUB_ENV"
+
+      - name: Assume the read-only plan role for the target environment (OIDC)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+        with:
+          role-to-assume: ${{ secrets.PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Init (S3 backend — bucket derived from the env; S3-native locking)
+        env:
+          TF_BUCKET: ${{ vars.PROJECT }}-${{ matrix.environment }}-tfstate
+          TF_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=$TF_BUCKET" \
+            -backend-config="key=metrics/terraform.tfstate" \
+            -backend-config="region=$TF_REGION" \
+            -backend-config="use_lockfile=true" \
+            -backend-config="encrypt=true"
+
+      - name: Plan (${{ matrix.environment }})
+        env:
+          TF_ENVIRONMENT: ${{ matrix.environment }}
+          TF_PROJECT: ${{ vars.PROJECT }}
+          TF_REGION: ${{ vars.AWS_REGION }}
+          TF_ALLOWED_ORIGIN: ${{ vars.ALLOWED_ORIGIN }}
+          TF_TAGS: '{"project":"${{ vars.PROJECT }}","managed_by":"terraform","repo":"${{ github.repository }}"}'
+        run: |
+          set +e
+          terraform plan -input=false -no-color -detailed-exitcode -lock=false -out=tf.plan \
+            -var "environment=$TF_ENVIRONMENT" \
+            -var "project=$TF_PROJECT" \
+            -var "aws_region=$TF_REGION" \
+            -var "allowed_origin=$TF_ALLOWED_ORIGIN" \
+            -var "tags=$TF_TAGS" | tee tf.plan.txt
+          RC=${PIPESTATUS[0]}
+          set -e
+          {
+            echo "### metrics ($TF_ENVIRONMENT)"
+            echo '```'
+            cat tf.plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$RC" -eq 2 ]; then RC=0; fi
+          if [ "$RC" -ne 0 ]; then exit "$RC"; fi
+          terraform show -json tf.plan > tf.plan.json
+
+      - name: Filter the plan for the IAM validator (${{ matrix.environment }})
+        run: |
+          jq '
+            def keep:
+              {address, mode, type, name, index, change, provider_name, schema_version, values, sensitive_values}
+              | with_entries(select(.value != null));
+            def clean_module:
+              .resources = ((.resources // []) | map(keep))
+              | (if .child_modules then .child_modules = (.child_modules | map(clean_module)) else . end);
+            .planned_values.root_module |= clean_module
+          ' tf.plan.json > tf.plan.validator.json
+
+      - name: Validate IAM policies (${{ matrix.environment }})
+        uses: aws-actions/terraform-aws-iam-policy-validator@1cd3c484b95b6c3d9e42ca1797d89ae74eb29ede # v1.0.3
+        with:
+          policy-check-type: VALIDATE_POLICY
+          template-path: terraform/infra/metrics/tf.plan.validator.json
+          region: ${{ vars.AWS_REGION }}
+          exclude-resource-types: aws_lambda_permission
