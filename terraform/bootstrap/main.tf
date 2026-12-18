@@ -196,6 +196,22 @@ resource "aws_iam_policy" "metrics_terraform" {
     Version = "2012-10-17"
     Statement = [
       {
+        Sid    = "DenyAccountAdmin"
+        Effect = "Deny"
+        Action = [
+          "iam:CreateUser", "iam:DeleteUser", "iam:UpdateUser",
+          "iam:*AccessKey", "iam:*LoginProfile",
+          "iam:CreateGroup", "iam:DeleteGroup",
+          "iam:*GroupPolicy", "iam:*UserPolicy", "iam:*UserToGroup",
+          "iam:*PasswordPolicy", "iam:*OpenIDConnectProvider*",
+          "iam:*SAMLProvider*", "iam:*InstanceProfile*",
+          "iam:*ServiceLinkedRole", "iam:*VirtualMFADevice",
+          "iam:UploadServerCertificate", "iam:DeleteServerCertificate",
+          "organizations:*", "account:*", "sts:AssumeRole",
+        ]
+        Resource = "*"
+      },
+      {
         Sid    = "StateBackend"
         Effect = "Allow"
         Action = [
