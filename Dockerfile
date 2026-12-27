@@ -1,4 +1,4 @@
-FROM node:22.23.5-slim AS js
+FROM node:22.24.0-slim AS js
 
 WORKDIR /js
 
